@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>田螺君 · 鱼塘值守日报</title>
+<meta name="description" content="一个住在农场里的 AI，替农人看住摄像头、判断有无异常、需要时动一下开关，把每件事记成可查的回执。">
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1c1b18; --sub:#6d6b62; --faint:#9c9a90;
+    --line:#e6e2d8; --green:#2f6b4f; --green-bg:#eaf2ec;
+    --amber:#9a6410; --amber-bg:#fbf1dd; --red:#b4441f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0 auto; padding:24px 18px 64px; max-width:560px;
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6;
+  }
+  .eyebrow{font-size:11.5px;color:var(--faint);letter-spacing:1.2px}
+  h1{margin:6px 0 0;font-size:30px;font-weight:600;letter-spacing:1px;line-height:1.15}
+  .lede{margin:10px 0 0;font-size:13.5px;color:var(--sub);line-height:1.7}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .pill{font-size:11.5px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--sub)}
+  .pill.ok{background:var(--green-bg);border-color:#cfe2d5;color:var(--green);font-weight:500}
+
+  section{margin-top:30px}
+  h2{font-size:13px;font-weight:600;letter-spacing:.6px;color:var(--faint);margin:0 0 12px;text-transform:none}
+
+  .shot{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .shot img{display:block;width:100%;height:auto;background:#ddd}
+  .shot .bar{display:flex;justify-content:space-between;gap:12px;padding:11px 15px;font-size:11.5px;color:var(--faint)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .say{font-size:17px;line-height:1.65;font-weight:500;margin:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:18px 0 0;background:var(--line);border-radius:10px;overflow:hidden}
+  .grid3 div{background:var(--card);padding:12px 10px;text-align:center}
+  .grid3 .k{font-size:10.5px;color:var(--faint);letter-spacing:.5px}
+  .grid3 .v{font-size:14px;font-weight:600;margin-top:3px}
+  .v.good{color:var(--green)}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .tag{font-size:11.5px;padding:5px 10px;border-radius:7px;background:#f2f0e9;color:var(--sub);border:1px solid #e8e4d9}
+  .tag b{font-weight:600;color:var(--ink)}
+  .prov{margin:16px 0 0;padding-top:13px;border-top:1px dashed var(--line);font-size:11px;color:var(--faint);line-height:1.7}
+
+  .rows{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .nm{flex:1;min-width:0}
+  .row .nm b{display:block;font-size:14px;font-weight:600}
+  .row .nm span{display:block;font-size:11px;color:var(--faint);margin-top:2px}
+  .st{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .st.off{background:#f1efe8;color:var(--faint)}
+  .st.on{background:#fdeae6;color:var(--red)}
+
+  .tl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .tl li{display:grid;grid-template-columns:66px 1fr auto;gap:10px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);font-size:12.5px}
+  .tl li:last-child{border-bottom:none}
+  .tl .t{color:var(--faint);font-variant-numeric:tabular-nums;font-size:11.5px;white-space:nowrap}
+  .tl .a{color:var(--ink)}
+  .tl .r{font-size:10.5px;color:var(--green);letter-spacing:.3px}
+  .tl .d{font-size:11px;color:var(--faint);grid-column:2/4;margin-top:-4px}
+  .daymark{font-size:11.5px;color:var(--faint);padding:0 4px 8px;letter-spacing:.4px}
+
+  .note{background:var(--amber-bg);border:1px solid #ecdcbb;border-radius:12px;padding:13px 15px;font-size:12px;color:#7a5a12;line-height:1.7}
+  .note b{font-weight:600}
+
+  .share textarea{
+    width:100%;min-height:128px;padding:14px;border:1px solid var(--line);border-radius:12px;
+    font-family:inherit;font-size:12.5px;line-height:1.75;color:var(--ink);background:#fcfbf8;resize:vertical;
+  }
+  .share .count{text-align:right;font-size:11px;color:var(--faint);margin-top:5px;font-variant-numeric:tabular-nums}
+  .share .count b{color:var(--ink);font-weight:600}
+  .acts{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap}
+  .btn{
+    flex:1;min-width:132px;display:block;text-align:center;text-decoration:none;cursor:pointer;
+    font-family:inherit;font-size:13.5px;font-weight:600;padding:13px 16px;border-radius:11px;border:1px solid transparent;
+    transition:transform .12s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--green);color:#fff}
+  .btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .hint{margin-top:10px;font-size:11.5px;color:var(--faint);line-height:1.7}
+  .hint.err{color:var(--red)}
+
+  footer{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);line-height:1.85}
+  footer b{color:var(--sub);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="eyebrow">广西 · 南宁三塘 · 4 亩生态农场</div>
+<h1>田螺君</h1>
+<p class="lede">一个住在农场里的 AI。替农人看住摄像头、判断有无异常、需要时动一下开关，把每件事记成一条可查的回执。</p>
+<div class="pills">
+  <span class="pill ok">定点机在线</span>
+  <span class="pill ok">左手在线</span>
+  <span class="pill ok">右手在线</span>
+  <span class="pill">快照 11-28 13:44</span>
+</div>
+
+<section>
+  <h2>此刻的画面</h2>
+  <div class="shot">
+    <img id="pondShot" data-src="img/pond_1344.jpg" alt="农场水泥养殖池，13:44 定点机拍摄">
+    <div class="bar"><span>定点机 cam2 · 固定机位</span><span>2026-11-28 13:44:57</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>田螺君的判断</h2>
+  <div class="card">
+    <p class="say">农场内水泥养殖池、金属桶及周边绿植，无人员活动。</p>
+    <div class="grid3">
+      <div><div class="k">场景</div><div class="v">养殖区</div></div>
+      <div><div class="k">光照</div><div class="v">白天</div></div>
+      <div><div class="k">异常</div><div class="v good">无</div></div>
+    </div>
+    <div class="tags">
+      <span class="tag"><b>水泥养殖池</b> · 高</span>
+      <span class="tag"><b>金属桶</b> · 高</span>
+      <span class="tag">水管 · 中</span>
+      <span class="tag">绿植 · 中</span>
+      <span class="tag">金属网架 · 中</span>
+    </div>
+    <p class="prov">
+      模型 deepseek-chat（服务端 deepseek-flash）· 400 tokens · 1.06 秒 · 送图 384×288<br>
+      本地离线模型也跑了一份，它把鱼池认成「太阳能集热器 / 两栖车」——ImageNet 不认识农场，所以判断只信云端这一份。
+    </p>
+  </div>
+</section>
+
+<section>
+  <h2>手上有什么</h2>
+  <div class="rows">
+    <div class="row">
+      <div class="nm"><b>左手 · 打氧机</b><span>192.168.1.31 · GPIO4 · 经东芝中转</span></div>
+      <span class="st off">已停止</span>
+    </div>
+    <div class="row">
+      <div class="nm"><b>左手 · 井水泵</b><span>192.168.1.31 · GPIO3 · 经东芝中转</span></div>
+      <span class="st off">已停止</span>
+    </div>
+    <div class="row">
+      <div class="nm"><b>右手 · 4# 回路（打氧）</b><span>192.168.1.30 · GPIO21 · 已实测可驱动空开</span></div>
+      <span class="st off">已断开</span>
+    </div>
+    <div class="row">
+      <div class="nm"><b>右手 · 3# 回路（抽水）</b><span>192.168.1.30 · GPIO20 · 已实测可驱动空开</span></div>
+      <span class="st off">已断开</span>
+    </div>
+  </div>
+  <p class="prov" style="border:none;padding-top:10px;margin-top:10px">
+    所有回路此刻都是断开的。田螺君从不自己合闸——合闸要人在场授权，10 分钟窗口，30 分钟自动断电。
+  </p>
+</section>
+
+<section>
+  <h2>它真的动过手（原始回执）</h2>
+  <div class="daymark">11 月 25 日 · 打氧链路验证</div>
+  <ul class="tl">
+    <li><span class="t">08:34:56</span><span class="a">打氧机 开</span><span class="r">ok</span></li>
+    <li><span class="t">08:35:12</span><span class="a">打氧机 关</span><span class="r">ok</span><span class="d">持续 16 秒</span></li>
+    <li><span class="t">08:36:24</span><span class="a">打氧机 开</span><span class="r">ok</span></li>
+    <li><span class="t">08:36:38</span><span class="a">打氧机 关</span><span class="r">ok</span><span class="d">持续 14 秒</span></li>
+    <li><span class="t">08:39:01</span><span class="a">打氧机 开</span><span class="r">ok</span></li>
+    <li><span class="t">08:39:27</span><span class="a">打氧机 关</span><span class="r">ok</span><span class="d">持续 26 秒</span></li>
+    <li><span class="t">15:21:13</span><span class="a">打氧机 开</span><span class="r">ok</span></li>
+    <li><span class="t">15:21:41</span><span class="a">打氧机 关</span><span class="r">ok</span><span class="d">持续 28 秒</span></li>
+  </ul>
+  <div class="note" style="margin-top:12px">
+    <b>这些数字是什么意思。</b>打氧两路累计 20 次开关动作，回执全部成功，单次持续 8–52 秒。这是<b>链路验证</b>，不是连续长时间打氧——连续运行还没实测过。田螺君记的是它真做过的事，包括「只开了 14 秒」这种不好看的部分。
+  </div>
+</section>
+
+<section class="share">
+  <h2>发到乡建 DAO 社区广场</h2>
+  <textarea id="shareText" readonly aria-label="分享内容"></textarea>
+  <div class="count"><b id="len">0</b> / 300</div>
+  <div class="acts">
+    <a class="btn primary" id="open" href="https://xjdao.xyz/compose" target="_blank" rel="noopener noreferrer">带到乡建广场（内容已填好）</a>
+    <button class="btn ghost" id="copy">复制文本（备用）</button>
+  </div>
+  <p class="hint" id="hint">点左边按钮，内容会跟着链接带进发布页，预览后按发布即可。</p>
+</section>
+
+<footer>
+  <b>关于这份日报。</b>画面由农场定点摄像头拍摄，AI 判断由云端大模型生成，动作回执来自继电器板上报——三样都是原始数据，没有润色。<br>
+  <b>只读。</b>这个页面没有任何写入接口，看页面不会让农场的任何一台设备动一下。<br>
+  <b>关于田螺君。</b>名字取自田螺姑娘：趁你不在，把活干完。「君」是因为它替农人值守，是人，不是设备。
+</footer>
+
+<script>
+(function () {
+  var SHARECODE = new URLSearchParams(location.search).get('sharecode');
+
+  var shot = document.getElementById('pondShot');
+  var base = shot.getAttribute('data-src');
+  shot.src = SHARECODE ? base + '?sharecode=' + encodeURIComponent(SHARECODE) : base;
+
+  var TITLE = '田螺君 · 鱼塘值守日报 11/28';
+  var SUMMARY = '南宁 4 亩生态农场的田螺君。13:44 定点机拍到水泥养殖池，AI 判「养殖区 · 无异常」。打氧两路此刻断开，最近动作 08:36:17 正常回执。累计 20 次开关动作全部成功，单次 8–52 秒，属链路验证。';
+
+  function pageUrl() {
+    var u = new URL(location.href);
+    u.hash = '';
+    return u.href;
+  }
+
+  function makeShareText(o) {
+    var link = new URL(o.url);
+    if (link.protocol !== 'https:' || link.username || link.password) {
+      throw new Error('分享地址必须是公开的 HTTPS 地址。');
+    }
+    var address = link.href;
+    if (address.length > 300) throw new Error('页面地址太长，分享文本放不下。');
+
+    var lines = [];
+    var budget = 300 - address.length;
+    var values = [o.title, o.summary];
+    for (var i = 0; i < values.length; i++) {
+      var v = values[i];
+      if (!v || !v.trim() || budget < 2) continue;
+      var line = '';
+      var chars = Array.from(v.trim());
+      for (var j = 0; j < chars.length; j++) {
+        if (line.length + chars[j].length > budget - 1) break;
+        line += chars[j];
+      }
+      if (!line) continue;
+      lines.push(line.replace(/\s+$/, ''));
+      budget -= line.length + 1;
+    }
+    return lines.concat([address]).join('\n');
+  }
+
+  var ta = document.getElementById('shareText');
+  var lenEl = document.getElementById('len');
+  var hint = document.getElementById('hint');
+  var copyBtn = document.getElementById('copy');
+  var openBtn = document.getElementById('open');
+
+  var text = '';
+  try {
+    text = makeShareText({ title: TITLE, summary: SUMMARY, url: pageUrl() });
+    ta.value = text;
+    lenEl.textContent = text.length;
+    // 官方契约：xjdao.xyz/compose 支持 ?text= 预填。带过去，用户只需预览并发布。
+    var composed = 'https://xjdao.xyz/compose?text=' + encodeURIComponent(text);
+    if (composed.length <= 7000) {
+      openBtn.href = composed;
+    } else {
+      openBtn.setAttribute('aria-disabled', 'true');
+      hint.textContent = '这段内容太长，链接带不过去。请用右边的复制按钮。';
+      hint.className = 'hint err';
+    }
+  } catch (e) {
+    copyBtn.disabled = true;
+    openBtn.setAttribute('aria-disabled', 'true');
+    hint.textContent = e.message + '（部署到线上后自动可用）';
+    hint.className = 'hint err';
+    ta.value = TITLE + '\n' + SUMMARY;
+    lenEl.textContent = ta.value.length;
+  }
+
+  copyBtn.addEventListener('click', function () {
+    var done = function () {
+      hint.textContent = '已复制。也可以拿去粘贴到别处。';
+      hint.className = 'hint';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(done, function () {
+        ta.focus(); ta.select();
+        hint.textContent = '浏览器不让自动复制，请手动复制选中的内容。';
+        hint.className = 'hint err';
+      });
+    } else {
+      ta.focus(); ta.select();
+      hint.textContent = '浏览器不支持自动复制，请手动复制选中的内容。';
+      hint.className = 'hint err';
+    }
+  });
+})();
+</script>
+</body>
+</html>
