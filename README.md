@@ -17,6 +17,8 @@
 | **在线值守日报（公网只读）** | https://tianluojun-pond.app.workbuddy.host/?sharecode=CFQXERJZCJ |
 | **乡建 DAO 社区广场** | 页面底部一键把日报带到 `xjdao.xyz/compose`，内容预填，人工确认后发布（不是图片直传；图片所在参观页以链接形式随文带出） |
 
+**已发布的实例**：[2026-11-30 08:16 一条值守日报](https://xjdao.xyz/posts?uri=at%3A%2F%2Fdid%3Aplc%3Ak7gmu4h4cbczq33mxc6otsmn%2Fapp.bsky.feed.post%2F3n3ihdqdl3kur)，正文带两张抓帧、参观页链接与话题标签。这条不是准备的素材，是当天现场跑出来的。
+
 页面上的每一条数据都是原始记录：画面是定点摄像头实时抓帧，判断是现场调用大模型返回，动作回执来自设备日志原文。
 
 ![值守日报截图](site/screenshot.png)
